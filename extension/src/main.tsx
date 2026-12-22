@@ -70,7 +70,7 @@ type Report = {
   initialized?: boolean;
   path?: string;
 };
-const initial = "D:\\DLSSChrome\\streamline-sdk-v2.14.16";
+const initial = "";
 const pages = [
   ["Dashboard", Activity],
   ["Super Resolution", Layers],
@@ -197,7 +197,13 @@ function App() {
             request("ping")
               .then(() => setConnected(true))
               .catch((e) => setError(String(e)));
-          } else scan(s.sdkPath || initial);
+          } else {
+            request("autoDetect", s.sdkPath || initial).then((detected) => {
+              const sdkPath = detected.path || s.sdkPath || initial;
+              setPath(sdkPath);
+              return scan(sdkPath);
+            }).catch(() => scan(s.sdkPath || initial));
+          }
         });
   }, []);
   useEffect(() => {

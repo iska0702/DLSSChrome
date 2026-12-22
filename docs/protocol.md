@@ -1,46 +1,46 @@
-# Протокол локальной интеграции
+# Local integration protocol
 
 ## Native Messaging
 
-Имя хоста `com.neuralchrome.host`. Сообщения UTF-8 JSON предваряются 32-битной длиной little-endian. Разрешён только зарегистрированный ID расширения.
+Host name: `com.neuralchrome.host`. UTF-8 JSON messages are prefixed with a 32-bit little-endian length. Chrome permits only the registered extension ID.
 
-| Команда | Аргументы | Ответ |
+| Command | Arguments | Response |
 |---|---|---|
 | ping | — | connected, version |
-| probe | path | gpu, SDK runtime, signatures, features and API status |
+| probe | path | GPU, SDK runtime, signatures, features and API status |
 | telemetry | — | NVAPI/DXGI GPU measurements |
 | browse | — | path |
+| autoDetect | path | detected SDK path |
 | startCapture | path, sharpness (0–1), inputHeight, outputHeight, targetFps (0, 60, 120) | port, session token |
 | startScene | path, dlssMode, reflexMode, fgMode, targetFps | port, session token |
 
-## Бинарный канал
+## Binary channel
 
-После запуска хост создаёт дочерний renderer процесс и HTTP-канал на случайном порту localhost. Для каждого POST отправьте заголовок X-Neural-Token, для бинарных кадров Content-Type: application/octet-stream. Проверяется токен и Origin расширения. Канал закрывается по POST /stop, WM_CLOSE или после таймаута без кадров.
+The host starts a renderer child process and a local HTTP channel on a random loopback port. Each POST requires the `X-Neural-Token` header; binary frames use `Content-Type: application/octet-stream`. The session token and extension Origin are checked. POST /stop, WM_CLOSE, or a frame inactivity timeout closes the channel.
 
-- POST /ready: сообщает готовность, фактические width/height входа и outputWidth/outputHeight выхода.
-- POST /frame: для NIS width×height×4 байт RGBA8, top-left row-major. Если targetFps задан (60 или 120), после первого кадра нативный рендерер вычисляет промежуточный кадр из предыдущего и текущего в D3D12, масштабирует и предъявляет оба.
-- POST /pair: совместимый режим передачи двух уже подготовленных RGBA8 кадров, сначала промежуточного, затем исходного.
-- POST /motion-check: тестовый маршрут, эквивалентный /frame, с GPU readback центральной строки промежуточного кадра; доступен при включенной интерполяции после первого кадра.
-- X-Neural-Sequence: необязательный идентификатор последовательно отправленного кадра; при повторении последнего идентификатора хост возвращает сохранённый ответ без повторного предъявления. Бинарный канал использует HTTP keep-alive.
-- POST /frame: для совместимой 3D-сцены пакет little-endian: 8 float32 заголовка (jitter X/Y, camera X/Y/Z, previous camera X/Y/Z); далее width×height×4 RGBA8, width×height float32 нелинейной глубины [0,1], width×height×2 float32 нормализованных motion vectors от текущего пикселя к предыдущему, в top-left UV.
-- POST /stop: освобождает рендерер и закрывает окно.
+- POST /ready returns readiness and actual `width`/`height` and `outputWidth`/`outputHeight`.
+- POST /frame for NIS accepts width × height × 4 bytes of RGBA8, top-left row-major. With targetFps set to 60 or 120, the renderer calculates an intermediate frame after the first input, scales both frames with NIS and presents them.
+- POST /pair is the compatibility route for two prepared RGBA8 frames, intermediate first and original second.
+- POST /motion-check is equivalent to /frame with GPU readback of the intermediate frame's middle row. It is available after the first frame when interpolation is enabled.
+- `X-Neural-Sequence` is an optional sequential frame identifier. A retry with the last identifier returns the cached response without rendering again. The binary channel uses HTTP keep-alive.
+- POST /frame for the compatible 3D scene accepts a little-endian packet: 8 float32 header values (jitter X/Y, camera X/Y/Z, previous camera X/Y/Z), width × height × 4 RGBA8 bytes, width × height float32 nonlinear depth values [0,1], and width × height × 2 float32 normalized motion vectors from the current pixel to the previous pixel in top-left UV coordinates.
+- POST /stop releases the renderer and closes the window.
 
-Совместимый пример использует левостороннюю камеру, вертикальный FOV 60°, near/far 0.1/40. Цвет и буферы геометрии вычисляются в одном WebGL2 MRT-pass. Данные камеры и jitter передаются отдельно. Native host вычисляет row-major матрицы камеры и предыдущего кадра, передаёт их slSetConstants. DLSS использует auto exposure для SDR.
+The compatible sample uses a left-handed camera, 60° vertical FOV, and near/far planes at 0.1/40. Color and geometry buffers are produced in one WebGL2 MRT pass. Camera and jitter data are sent separately, and the native host constructs row-major camera matrices for `slSetConstants`. DLSS uses SDR auto exposure.
 
-Выход 1280×720. Вход зависит от slDLSSGetOptimalSettings. Получите рекомендованные размеры через /ready до создания framebuffer. Цветовой и глубинный буферы включают настоящую трёхмерную геометрию. Motion vectors включают перемещения камеры и объектов, фон имеет корректные векторы стационарной геометрии.
+The scene output is 1280×720. Input resolution depends on `slDLSSGetOptimalSettings`; obtain the recommended dimensions via /ready before creating the framebuffer. Color, depth and motion buffers contain real scene data, including camera and object movements and stationary background geometry.
 
-## Метрики
+## Metrics
 
-Present calls/s — количество успешных вызовов DXGI Present в измеренном интервале. Это не гарантия количества физических обновлений экрана. Для FG механизм использует DLSSGState::numFramesActuallyPresented и накопительный счётчик реально сгенерированных кадров, если функция доступна. GPU time NIS измеряется D3D12 timestamp query до и после вычислительного прохода. Системные поля GPU usage, temperature, VRAM предоставляются NVAPI; HAGS через D3DKMT.
+Present calls/s is the number of successful DXGI Present calls per measurement interval. Physical display refresh can differ. When supported, NVIDIA Frame Generation uses `DLSSGState::numFramesActuallyPresented` and a cumulative generated-frame counter. NIS GPU time uses D3D12 timestamp queries around the compute pass. NVAPI/DXGI supply GPU utilization, temperature and VRAM. HAGS status comes from D3DKMT.
 
-## Документация
+## References
 
-- https://github.com/NVIDIA-RTX/Streamline
-- https://github.com/NVIDIA-RTX/Streamline_Sample
-- https://github.com/NVIDIA/DLSS
-- https://developer.nvidia.com/rtx/dlss
-- https://developer.nvidia.com/rtx-video-sdk
-- https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
-- https://developer.chrome.com/docs/extensions/reference/api/tabCapture
+- [NVIDIA Streamline](https://github.com/NVIDIA-RTX/Streamline)
+- [Streamline Samples](https://github.com/NVIDIA-RTX/Streamline_Sample)
+- [NVIDIA DLSS](https://github.com/NVIDIA/DLSS)
+- [RTX Video SDK](https://developer.nvidia.com/rtx-video-sdk)
+- [Chrome Native Messaging](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)
+- [Chrome tabCapture](https://developer.chrome.com/docs/extensions/reference/api/tabCapture)
 
-Для реализации использованы также локальные ProgrammingGuide.md, ProgrammingGuideNIS.md, ProgrammingGuideDLSS.md, ProgrammingGuideDLSS_G.md, ProgrammingGuideReflex.md и ProgrammingGuideManualHooking.md из SDK 2.14.16.
+The implementation also references ProgrammingGuide.md, ProgrammingGuideNIS.md, ProgrammingGuideDLSS.md, ProgrammingGuideDLSS_G.md, ProgrammingGuideReflex.md and ProgrammingGuideManualHooking.md from SDK 2.14.16.

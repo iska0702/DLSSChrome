@@ -1,69 +1,71 @@
 # NeuralChrome
 
-Экспериментальное расширение Chromium для Windows x64 с собственным процессом DirectX 12 и NVIDIA Streamline 2.14.16. Проект включает два рабочих режима, доступность которых проверяется в Native Host.
+NeuralChrome is an experimental Chromium extension for Windows x64 that uses a native DirectX 12 renderer and NVIDIA Streamline 2.14.16. It provides NVIDIA Image Scaling (NIS) and GPU motion interpolation for YouTube and other HTML5 videos.
 
-## Быстрый запуск
+## Quick start
 
-1. Убедитесь, что SDK Streamline находится в `D:\DLSSChrome\streamline-sdk-v2.14.16` или выберите путь вручную.
-2. Откройте PowerShell 7 в каталоге проекта и выполните `.\install.ps1`. Скрипт регистрирует только хост `com.neuralchrome.host` в HKCU.
-3. В Google Chrome откройте `chrome://extensions`, включите режим разработчика и нажмите «Загрузить распакованное расширение». Выберите каталог `extension/dist`.
-4. Закрепите NeuralChrome. Откройте Advanced Settings → Streamline SDK, проверьте путь и выполните Validate SDK.
-5. Для видео откройте YouTube или страницу с HTML5-видео, запустите воспроизведение и выберите в popup NeuralChrome входное разрешение (360p, 540p, 720p, 1080p), выход NIS (1080p, 1440p или 2160p/4K), резкость и при необходимости режим Motion interpolation. Нажмите Start NIS Processing. Расширение захватывает видимую область видеоплеера, а обработанное изображение появляется в отдельном нативном окне. F11 переключает оконный и безрамочный режим.
-6. Для DLSS откройте Advanced Settings → Super Resolution → Open compatible WebGL2 scene. Выберите поддерживаемый режим качества и нажмите Start DLSS rendering. Это специально интегрированная 3D-сцена, которая передаёт свои буферы рендеринга.
-7. Назначение сочетания Alt+Shift+D изменяется в `chrome://extensions/shortcuts`.
+1. Download `NeuralChrome-runtime.zip` from the [latest release](https://github.com/iska0702/DLSSChrome/releases/latest) and extract it to a permanent folder.
+2. Double-click `Start-NeuralChrome.bat`. The installer registers the native host for your Windows account, automatically finds or downloads the official NVIDIA Streamline 2.14.16 SDK (approximately 276 MB), opens Chrome's extensions page, and copies the ready-to-load extension folder to the clipboard. No administrator rights or PowerShell 7 are required.
+3. In Chrome, enable **Developer mode**, click **Load unpacked**, and paste the copied folder path (`extension/dist`). This is required once because NeuralChrome is distributed outside the Chrome Web Store.
+4. Pin NeuralChrome to the Chrome toolbar. The extension automatically detects the installed SDK. If needed, open **Advanced Settings → Streamline SDK → Auto Detect** or **Browse Folder**, then select **Validate SDK**.
+5. Open YouTube or another HTML5 video page, start playback, and open NeuralChrome. Select the capture input (360p, 540p, 720p, or 1080p), NIS output (1080p, 1440p, or 4K), sharpness, and optional motion interpolation. Click **Start NIS Processing**.
+6. The processed video appears in a separate native window. Press **F11** to toggle borderless mode. Use **Stop Processing** to stop capture. You can configure the Alt+Shift+D shortcut at `chrome://extensions/shortcuts`.
 
-Расширение захватывает вкладку только после явного действия пользователя. Аудиопоток возвращается на выход устройства через Web Audio. Обработка осуществляется локально.
+The extension captures the tab after a user action and routes audio to the output device through Web Audio. All processing takes place locally. Keep the extracted installation folder in place.
 
-## Сборка
+## Features
 
-Требуются CMake 3.24+, Visual Studio с MSVC x64 и Windows SDK, Node.js/npm, полный SDK Streamline (include, external/json и external/nvapi).
+| Mode | Input | Output |
+|---|---|---|
+| Browser Capture / NIS | RGBA8 360p–1080p from Chrome tab capture | 1080p, 1440p, or 4K via one or more NIS passes |
+| Motion interpolation | Consecutive video frames | Motion-compensated intermediate frames on DirectX 12, targeting 60 or 120 FPS for 30 or 60 FPS sources |
+| Compatible 3D / DLSS | WebGL2 color, depth, motion vectors, jitter and camera data | DLSS 1280×720 at the SDK-recommended input resolution |
+
+For the compatible 3D test, open **Advanced Settings → Super Resolution → Open compatible WebGL2 scene**, select a supported quality mode, and click **Start DLSS rendering**. Frame Generation and Dynamic MFG availability are checked through Streamline. Reflex and supported Frame Generation controls are available in the compatible scene.
+
+## Requirements
+
+- Windows 10 or Windows 11 x64, Google Chrome, compatible NVIDIA GPU and current NVIDIA graphics driver.
+- NVIDIA Streamline 2.14.16 runtime, automatically obtained by `Start-NeuralChrome.bat` when absent. The download comes from the official [NVIDIA Streamline release](https://github.com/NVIDIA-RTX/Streamline/releases/tag/v2.14.16) and is SHA-256 verified.
+- The prepared release includes the native host and compiled extension. Visual Studio and Node.js are required only to build from source.
+
+## Build from source
+
+Install CMake 3.24+, Visual Studio with MSVC x64 and Windows SDK, Node.js/npm, and the full NVIDIA Streamline SDK, including headers, external/json and external/nvapi. Run the following from the project root in PowerShell, adjusting the SDK path if necessary.
 
 ```powershell
-.\build.ps1 -SdkPath D:\DLSSChrome\streamline-sdk-v2.14.16
+.\build.ps1 -SdkPath C:\NVIDIA\streamline-sdk-v2.14.16
 .\install.ps1
 .\run-tests.ps1
 ```
 
-Готовая сборка требует только runtime SDK и не требует Visual Studio или Node.js для использования. Сборка расширения лежит в `extension/dist`, хост в `build/Release/NeuralChromeHost.exe`.
+The compiled host is `build/Release/NeuralChromeHost.exe` and the Chrome extension is `extension/dist`.
 
-## Обработка
+## Measured performance on RTX 3060
 
-| Режим | Вход | Выход |
-|---|---|---|
-| Browser Capture / NIS | RGBA8 360p–1080p из tabCapture | 1080p, 1440p или 2160p через один или несколько проходов NIS, отдельный DXGI swap chain |
-| Motion interpolation | Последовательные кадры захваченного видео | Промежуточный кадр с компенсацией движения на DirectX 12, целевые 60/120 FPS при источнике 30/60 FPS |
-| Compatible 3D / DLSS | WebGL2: RGBA8, depth R32_FLOAT, motion R32G32_FLOAT, jitter, camera positions | DLSS 1280×720 с рекомендованным SDK входным разрешением |
-| Universal Experimental | Обычные кадры без геометрии | Недоступен для DLSS/FG: требуемые буферы отсутствуют |
-
-Множители Frame Generation и Dynamic MFG проверяются через Streamline до отображения выбора. В режиме совместимой сцены предусмотрены условные настройки Reflex и Frame Generation. RTX 3060 не поддерживает аппаратную генерацию кадров через доступный плагин.
-
-## Скрипты
-
-- `build.ps1` — сборка нативного хоста и расширения.
-- `install.ps1` — проверка артефактов и регистрация Native Messaging.
-- `uninstall.ps1` — удаление только регистрации и манифеста этого хоста.
-- `run-tests.ps1` — аппаратные и браузерные тесты, протоколы в docs.
-- `node examples/serve.mjs` — локальная 2D-страница для проверки захвата и аудио (порт 8765).
-
-## Технические ограничения
-
-Обычная вкладка передаёт только итоговый цвет. DLSS SR, DLAA и FG требуют действительных буферов геометрии, поэтому их применение ограничено совместимой сценой. NIS выполняет пространственное масштабирование и повышение резкости. Выбранный вход регулирует размер буфера захвата, качество исходного видео следует выбрать в самом YouTube. Нативное окно масштабирует обработанный кадр при изменении размеров. В совместимой сцене размер входа выбирает SDK по заданному режиму DLSS, выход фиксирован 1280×720.
-
-Интерполяция использует два вычислительных шейдера D3D12: поиск движения на сетке блоков и компенсацию движения в двух соседних кадрах. Затем NIS обрабатывает и промежуточный, и исходный кадры. Реальная частота зависит от частоты захвата вкладки, разрешения, нагрузки GPU, передачи кадров и частоты монитора. В popup отображаются измеренные Present calls/s и generated FPS. На RTX 3060 при входе 640×360 и выходе 1920×1080 достигнуты оба целевых режима на тестовых роликах с фиксированной частотой кадров. При сценах с быстрым движением и сменой планов возможны артефакты. Нативное окно показывает обработанный видеопоток; элементы управления остаются в оригинальной вкладке Chrome. В текущей архитектуре текстуры D3D12 не подключены непосредственно к HTML-видеоплееру Chrome. Настройки сохраняются локально и применяются при следующем запуске захвата.
-
-## Результаты на RTX 3060
-
-| Тест 360p → 1080p | Частота захвата | Фактический вывод Present calls/s | Созданные кадры/с |
+| Test | Capture FPS | Present calls/s | Generated FPS |
 |---|---:|---:|---:|
-| WebM 30 FPS | 29.95 | 60.81 | 30.28 |
-| WebM 60 FPS | 60.12 | 121.11 | 60.27 |
-| YouTube, режим 60→120, видео 480p | 35.44 | 71.42 | 35.54 |
-| YouTube, Chrome Stable, режим 30→60, видео 480p | 29.89 | 60.63 | 30.14 |
+| 360p → 1080p, WebM 30 FPS | 29.95 | 60.81 | 30.28 |
+| 360p → 1080p, WebM 60 FPS | 60.12 | 121.11 | 60.27 |
+| 360p → 1440p, web video 60 FPS | 59.93 | 121.24 | 60.39 |
+| 360p → 4K, WebM 30 FPS | 30.05 | 60.91 | 30.28 |
+| 360p → 4K, WebM 60 FPS | 59.69 | 119.86 | 59.75 |
+| YouTube 480p, Chrome Stable, 30→60 mode | 29.89 | 60.63 | 30.14 |
+| YouTube 480p, 60→120 mode | 35.44 | 71.42 | 35.54 |
 
-Дополнительные тесты: 360p → 1440p в режиме 60→120 — 121.24 Present calls/s; 360p → 4K в режиме 30→60 — 60.91 Present calls/s, в режиме 60→120 — 119.86 Present calls/s.
+Measurements are short-interval counts of successful DXGI Present calls, including intermediate frames. Actual performance depends on capture rate, resolution, driver, monitor refresh rate, and GPU load. See [test report](docs/testing.md) and [local protocol](docs/protocol.md).
 
-Частота в тестах измерена на коротких интервалах, включая промежуточные кадры. Режим 120 FPS не гарантирует такую частоту при любом видео и выходном разрешении. NIS 1080p, 1440p и 4K проверен отдельно на реальном GPU. Данные измерений и считывание результата шейдера приведены в `docs/testing.md`.
+## Technical limitations
 
-Для RTX Video нужен отдельный официальный RTX Video SDK. Плагин Neural Rendering отсутствует в предоставленном пакете Streamline. Экспериментальное восстановление геометрии из видео не реализовано. DRM-контент может не захватываться средствами Chrome.
+NIS performs spatial upscaling and sharpening. The input selector controls the processing buffer; choose source quality directly in YouTube. D3D12 motion interpolation uses block motion estimation and motion compensation. Rapid motion and scene cuts can produce artifacts.
 
-См. `docs/protocol.md` и `docs/testing.md`.
+DLSS Super Resolution, DLAA and NVIDIA Frame Generation require appropriate rendering resources, so those modes are available for the compatible 3D scene. The RTX 3060 does not support NVIDIA Frame Generation through the available plugin. Video interpolation uses the independent D3D12 algorithm. The native output window scales the image when resized, and the Chrome video player controls remain in the original tab. RTX Video VSR/HDR requires the separate RTX Video SDK. The Neural Rendering plugin is absent from Streamline 2.14.16. DRM-protected streams may be unavailable for tab capture.
+
+## Scripts
+
+- `Start-NeuralChrome.bat` — setup and launch through Windows PowerShell.
+- `install.ps1` — native host verification and registration; optional automatic SDK setup and Chrome launch.
+- `build.ps1` — compile the native host and build the extension.
+- `uninstall.ps1` — remove the native host registration and generated manifest.
+- `run-tests.ps1` — native and browser tests.
+- `node examples/serve.mjs` — local video/audio capture test page (port 8765).

@@ -1025,6 +1025,16 @@ json probe(const fs::path &root) {
 fs::path autoDetectSdk(const fs::path &selected) {
     if (!selected.empty() && !resolve(selected).empty())
         return selected;
+    wchar_t executable[32768]{};
+    const DWORD executableLength = GetModuleFileNameW(nullptr, executable, 32768);
+    if (executableLength && executableLength < 32768) {
+        const auto root = fs::path(executable).parent_path().parent_path().parent_path();
+        const auto sdk = root / L"streamline-sdk-v2.14.16";
+        for (const auto &candidate : {sdk, sdk / L"streamline-sdk-v2.14.16",
+                                      root.parent_path() / L"streamline-sdk-v2.14.16"}) {
+            if (!resolve(candidate).empty()) return candidate;
+        }
+    }
     wchar_t value[32768]{};
     DWORD count = GetEnvironmentVariableW(L"STREAMLINE_SDK", value, 32768);
     if (count && count < 32768 && !resolve(value).empty())

@@ -1,28 +1,30 @@
-# Отчёт о тестировании NeuralChrome 0.1.0
+# NeuralChrome 0.1.0 test report
 
-## Видео NIS и D3D12 motion interpolation — 22 декабря 2026
+## Video NIS and D3D12 motion interpolation — December 22, 2026
 
-Новая версия проверена на NVIDIA GeForce RTX 3060 с драйвером 621.01 в Chrome for Testing и установленном Google Chrome Stable 159.0.8154.112. Захват запускается кнопкой расширения, проверяет область HTML5-видео, передаёт RGBA8 в процесс DirectX 12. В нативном рендерере два compute shader оценивают движение и рассчитывают промежуточный кадр. NIS выполняет масштабирование каждого кадра через NVIDIA Streamline 2.14.16.
+Tested on NVIDIA GeForce RTX 3060 with driver 621.01 in Chrome for Testing and installed Google Chrome Stable 159.0.8154.112. The extension action captures the visible HTML5 video player region and transfers RGBA8 frames to the native DirectX 12 process. Two compute shaders estimate motion and calculate the intermediate frame. NVIDIA Streamline 2.14.16 NIS upscales each presented frame.
 
-| Источник и режим | Вход → выход | Частота захвата, кадр/с | Создано кадров | Present calls/s | Аудио |
+| Source and target mode | Input → output | Capture FPS | Generated frames | Present calls/s | Audio |
 |---|---|---:|---:|---:|---|
-| WebM 30 FPS, целевые 60 FPS | 360p → 1080p | 29.95 | 119 | 60.81 | RMS 0.08866 |
-| WebM 60 FPS, целевые 120 FPS | 360p → 1080p | 60.12 | 104 | 121.11 | RMS 0.08815 |
-| WebM 60 FPS, целевые 120 FPS | 360p → 1440p | 59.93 | 134 | 121.24 | RMS 0.08864 |
-| WebM 30 FPS, целевые 60 FPS | 360p → 4K | 30.05 | 89 | 60.91 | RMS 0.08858 |
-| WebM 60 FPS, целевые 120 FPS | 360p → 4K | 59.69 | 164 | 119.86 | RMS 0.08846 |
-| YouTube 480p, целевые 120 FPS | 360p → 1080p | 35.44 | 104 | 71.42 | Аудиограф активен |
-| YouTube 480p, Chrome Stable, целевые 60 FPS | 360p → 1080p | 29.89 | 89 | 60.63 | RMS 0.08560 |
+| WebM 30 FPS, target 60 | 360p → 1080p | 29.95 | 119 | 60.81 | RMS 0.08866 |
+| WebM 60 FPS, target 120 | 360p → 1080p | 60.12 | 104 | 121.11 | RMS 0.08815 |
+| WebM 60 FPS, target 120 | 360p → 1440p | 59.93 | 134 | 121.24 | RMS 0.08864 |
+| WebM 30 FPS, target 60 | 360p → 4K | 30.05 | 89 | 60.91 | RMS 0.08858 |
+| WebM 60 FPS, target 120 | 360p → 4K | 59.69 | 164 | 119.86 | RMS 0.08846 |
+| YouTube 480p, target 120 | 360p → 1080p | 35.44 | 104 | 71.42 | Audio graph active |
+| YouTube 480p, Chrome Stable, target 60 | 360p → 1080p | 29.89 | 89 | 60.63 | RMS 0.08560 |
 
-Фактические отчёты: `video-capture-e2e-encoded-60.json`, `video-capture-e2e-encoded-120.json`, `video-capture-e2e-encoded-120-360p-to-1440p.json`, `video-capture-e2e-encoded-60-360p-to-2160p.json`, `video-capture-e2e-encoded-120-360p-to-2160p.json`, `video-capture-e2e-youtube-120.json`, `video-capture-e2e-stable-youtube-60.json`. YouTube проверен на публичном ролике `aqz-KE-bpKQ`, источник 854×480. В тестах 1440p, 4K и Chrome Stable пользовательский контрол интерполяции изменялся в popup и проверялось сохранённое значение в storage. Значения Present calls/s отражают успешные вызовы DXGI Present и не измеряют физическую частоту обновлений монитора. Аудио проверено по ненулевому сигналу на анализаторе, подключённому к тому же выходу Web Audio. Точность синхронизации аудио/видео инструментально не измерялась.
+Reports: `video-capture-e2e-encoded-60.json`, `video-capture-e2e-encoded-120.json`, `video-capture-e2e-encoded-120-360p-to-1440p.json`, `video-capture-e2e-encoded-60-360p-to-2160p.json`, `video-capture-e2e-encoded-120-360p-to-2160p.json`, `video-capture-e2e-youtube-120.json`, and `video-capture-e2e-stable-youtube-60.json`. The public YouTube video `aqz-KE-bpKQ` played at 854×480. Tests at 1440p, 4K and in Chrome Stable changed the interpolation control and verified local storage persistence. Audio was measured by a nonzero signal at an analyser connected to the same Web Audio output. A/V synchronization accuracy was not instrumentally measured. Present calls/s counts successful DXGI calls; physical refresh depends on the display.
 
-Аппаратная проверка интерполяции `video-native-motion-test.json`: считывание центральной строки промежуточного кадра вычислительного шейдера D3D12. Суммарная абсолютная ошибка относительно известного промежуточного положения объекта составила 164 против 3060 для смешивания двух исходных кадров. Проверка подтверждает вычисление движения и фактическую запись пикселей GPU.
+The native motion test reads the center row of the generated D3D12 texture (`video-native-motion-test.json`). Sum of absolute errors from the ideal intermediate position was 164, versus 3060 for a simple blend. This verifies motion computation and actual GPU pixel output.
 
-Файлы `video-interpolation-test.json`, `video-capture-e2e.json`, `video-1080p.json`, `video-1440p.json`, `video-2160p.json` — исторические результаты промежуточных реализаций. В актуальной сборке интерполяция выполняется в нативном рендерере.
+Hardware NIS output tests: `video-720p-to-1080p.json`, `video-720p-to-1440p.json`, `video-720p-to-2160p.json`, `video-360p-to-2160p.json`, and `video-1080p-to-1080p.json` (sharpening at equal resolution). Scaling above 2× uses staged NIS passes with sharpening in the final pass. /ready confirms the actual dimensions; frames were successfully presented through D3D12. Native Messaging/SDK validation and the compatible DLSS scene also passed regression checks.
 
-Выходы NIS проверены отдельными аппаратными тестами: `video-720p-to-1080p.json`, `video-720p-to-1440p.json`, `video-720p-to-2160p.json`, `video-360p-to-2160p.json`, `video-1080p-to-1080p.json` (повышение резкости при одинаковом разрешении). При масштабировании более 2× используется несколько проходов NIS, резкость применяется на последнем проходе. Все размеры подтверждены ответом `/ready`, кадры успешно прошли D3D12 Present. Повторный Native Messaging/SDK тест и проверка совместимой DLSS-сцены также прошли.
+Historical intermediate implementation reports are `video-interpolation-test.json`, `video-capture-e2e.json`, `video-1080p.json`, `video-1440p.json`, and `video-2160p.json`. Current interpolation runs in the native D3D12 renderer.
 
-Для воспроизводимого теста с фиксированной частотой внешнего источника можно сгенерировать клип FFmpeg (заменить 60 на 30 для режима 30→60):
+### Reproducible fixed-frame-rate test
+
+Generate a clip with FFmpeg (use 30 instead of 60 for 30→60):
 
 ```powershell
 ffmpeg -f lavfi -i 'testsrc2=size=640x360:rate=60' -f lavfi -i 'sine=frequency=330:sample_rate=48000' -t 12 -c:v libvpx-vp9 -deadline realtime -cpu-used 6 -b:v 2M -c:a libopus test-60fps.webm
@@ -32,96 +34,79 @@ node video-capture-test.mjs 120
 Pop-Location
 ```
 
-Обычный `run-tests.ps1` использует локально сгенерированный в браузере WebM. Тест фиксированного клипа исключает зависимость записи MediaRecorder от текущей нагрузки. FFmpeg нужен исключительно для генерации контрольного ролика.
+Ordinary `run-tests.ps1` uses WebM generated locally in the browser. A fixed-rate clip removes the effects of MediaRecorder timing variability. FFmpeg is needed only for creating the controlled test source.
 
-Ограничения видео: выбранное входное разрешение относится к буферу обработки; качество исходника задаётся в YouTube. Обработанное видео показывается отдельным нативным окном, поэтому интерфейс оригинального видеоплеера остаётся в Chrome. Интерполяция не использует DLSS FG. Целевые FPS достигнуты при указанном разрешении и тестовых роликах; производительность 1440p/4K с интерполяцией и произвольных роликов зависит от нагрузки. Защищённый контент и длительные сессии требуют дополнительных проверок.
+The input resolution refers to the processing buffer; source quality is selected in YouTube. The output is a separate native window and the original player controls stay in Chrome. Video interpolation uses independent motion compensation. Target rates were achieved for the stated test sources and resolutions. Performance across arbitrary clips, DRM playback and long sessions requires additional testing.
 
-## Первоначальные аппаратные проверки — 21 декабря 2026
+## Initial hardware tests — December 21, 2026
 
-Дата: 21 декабря 2026. Тесты выполнялись на компьютере пользователя, Windows x64, Visual Studio 2026/MSVC, Windows SDK 10.0.26100.0, Streamline 2.14.16, Google Chrome Stable 159.0.8154.112 и Chrome for Testing 160.0.8195.19 с Puppeteer.
+Windows x64, Visual Studio 2026/MSVC, Windows SDK 10.0.26100.0, NVIDIA Streamline 2.14.16, Chrome Stable 159.0.8154.112, and Chrome for Testing 160.0.8195.19 with Puppeteer.
 
-## Аппаратная конфигурация
+- RTX 3060 Ampere, 12 GB nominal VRAM; NVIDIA driver 621.01, DirectX 12 and HAGS available.
+- WinVerifyTrust validates NVIDIA signatures, consistent Streamline versions and x64 DLL architecture.
+- GPU temperature, utilization and VRAM are measured through NVAPI/DXGI.
+- Release x64 native build, TypeScript `tsc --noEmit` and Vite build passed. Native Messaging registered in HKCU and binary ping/pong succeeded.
 
-- NVIDIA GeForce RTX 3060, Ampere, 12 ГБ номинальной VRAM.
-- NVIDIA driver 621.01, DirectX 12 доступен, HAGS включён.
-- Проверка подписей NVIDIA и согласованности версий Streamline выполнена через WinVerifyTrust, архитектура DLL — x64.
-- GPU, температура, VRAM и использование GPU измеряются через NVAPI/DXGI. Файлы данных и показания интерфейса содержат фактические измерения.
-
-Нативный компонент собран в конфигурации Release x64. TypeScript прошёл проверку tsc --noEmit и сборку Vite. Native Messaging зарегистрирован в HKCU, двоичный ping/pong успешен.
-
-## Проверки
-
-| Проверка | Результат |
+| Validation | Result |
 |---|---|
-| Native Messaging: ping, регистрация, загрузка хоста и JSON-протокол | Passed |
-| SDK: корень, bin, bin/x64 | Passed |
-| SDK: неправильный путь | Passed |
-| Отсутствующий NR plugin и соответствующая причина | Passed |
-| Chrome for Testing: popup, Dashboard, SDK, фактическая связь с хостом | Passed |
-| Chrome Stable: загрузка распакованного расширения в изолированный профиль | Passed |
-| Chrome Stable: захват движущейся вкладки, NIS, отдельное окно | Passed |
-| Chrome Stable: F11 — безрамочный полноэкранный режим и возврат | Passed |
-| Chrome Stable: локальное WebM видео VP8/Opus, захват, NIS и остановка | Passed |
-| Chrome Stable: возврат воспроизведения audio после остановки захвата | Passed (индикатор браузера) |
-| Звуковой тракт во время захвата | Реализован через AudioContext; независимое аудиоизмерение недоступно используемому агенту |
-| NIS: 128×128 → 256×256, GPU readback контрольных пикселей | Passed |
-| NIS: бинарный локальный канал, 240 кадров, проверка токена | Passed |
-| DLSS Performance: совместимая WebGL2 сцена с глубиной, motion и камерой | Passed |
+| Native Messaging registration, JSON protocol, SDK root/bin/bin-x64 paths, invalid path | Passed |
+| Missing Neural Rendering plugin diagnosis | Passed |
+| Chrome for Testing popup, dashboard, SDK and actual host connection | Passed |
+| Chrome Stable unpacked extension, moving tab capture, NIS window and F11 | Passed |
+| Chrome Stable local VP8/Opus WebM capture, stopping and audio restoration | Passed (browser indicator) |
+| NIS 128×128 → 256×256 with GPU pixel readback | Passed |
+| NIS binary loopback channel, 240 frames and token validation | Passed |
+| DLSS Performance with compatible WebGL2 geometry, motion and camera data | Passed |
 | DLSS Quality + Reflex On | Passed |
 | DLAA + Reflex On + Boost | Passed |
-| Native D3D12 GPU readback DLSS final texture | Passed, PNG в docs |
-| FG/MFG/Dynamic MFG | Недоступны на RTX 3060; условная реализация с SDK state скомпилирована, аппаратный тест ожидает RTX 40/50 |
-| Neural Rendering | Plugin Missing |
-| RTX Video VSR / HDR | SDK Missing |
-| GPU без NVIDIA | Не проверялось на физическом оборудовании |
-| RTX 5060 Laptop | Не доступна в тестовой системе |
-| Автоматическое восстановление после GPU device lost | Не проверено, текущий рендерер завершает с ошибкой |
-| Длительное нагрузочное тестирование, DRM-видео, эксклюзивный fullscreen | Не выполнены |
-| Создание профилей, домены, импорт/экспорт | Реализовано в UI, отдельные автоматизированные проверки CRUD не проведены |
+| Native D3D12 DLSS output pixel readback | Passed (PNG files in docs) |
+| FG/MFG/Dynamic MFG | Unavailable on RTX 3060; conditional code compiled, RTX 40/50 hardware testing pending |
+| Neural Rendering | Plugin missing |
+| RTX Video VSR/HDR | Separate SDK missing |
+| Non-NVIDIA GPUs and RTX 5060 Laptop | Physical hardware unavailable for testing |
+| Automatic device-lost recovery | Untested; current renderer exits with error |
+| Long-running load test, DRM video and exclusive fullscreen | Pending |
+| Profile CRUD, domain selection, import/export | Implemented in UI; individual automated CRUD tests pending |
 
-## Аппаратная обработка и производительность
+### Hardware processing and performance
 
-NIS GPU readback из теста: firstRed=0, lastRed=243, middleBlue=128. Это действительная запись результата работы плагина, а не проверка наличия DLL.
+NIS GPU readback: firstRed=0, lastRed=243, middleBlue=128. These are actual output pixels. The 240-frame NIS loopback test processed 640×360 RGBA8 → 1280×720 at approximately 61.08 Present calls/s. Final NIS GPU timestamp was 0.151 ms. The short synthetic test does not establish performance for arbitrary tabs.
 
-Тест бинарного NIS канала из 240 кадров — 640×360 RGBA8 → 1280×720. 240 обработанных кадров, примерно 61.08 успешных Present calls/s за измеренный интервал, последний GPU timestamp прохода NIS 0.151 мс. Эти значения измерены на коротком синтетическом тесте и не характеризуют производительность произвольной вкладки целиком.
+The process working set was 289,902,592 bytes after both 30 and 240 frames. Process VRAM after warm-up ranged from 73,060,352 to 74,043,392 bytes, growing less than 1 MiB. Long-term memory leak testing was not performed.
 
-Рабочий набор процесса после 30 и 240 кадров одинаковый: 289 902 592 байта. VRAM отдельного процесса после прогрева: 73 060 352 — 74 043 392 байта, рост менее 1 МиБ. Наблюдение относится к короткому тесту, долгосрочная проверка утечек не проводилась.
-
-| DLSS режим | Вход | Выход | Нативные кадры в финальном тесте | Present calls/s |
-|---|---:|---:|---:|---:|
+| DLSS mode | Input | Output | Native frames | Present calls/s |
+|---|---|---|---:|---:|
 | Performance | 640×360 | 1280×720 | 36 | 5.6 |
 | Quality / Reflex On | 853×480 | 1280×720 | 36 | 3.6 |
 | DLAA / Reflex On + Boost | 1280×720 | 1280×720 | 21 | 1.4 |
 
-Низкая пропускная способность совместимой сцены — существенное ограничение текущей реализации: синхронный WebGL readback и передача многомегабайтных CPU-буферов по локальному HTTP в каждый кадр определяют общую скорость. Сохранённый нативный выход подтверждает вычисление DLSS через GPU, но общая скорость не соответствует производительному игровому рендереру. Видеорежим NIS имеет отдельный более лёгкий канал. Ускорение FPS произвольной вкладки и генерация кадров на RTX 3060 не подтверждены.
+The compatible 3D scene has a low transfer rate because synchronous WebGL readback and multi-megabyte CPU buffers cross the local HTTP channel each frame. Native texture readback confirms GPU DLSS processing, while overall performance remains below that of a production game renderer. The later NIS video mode uses a lighter channel and GPU motion interpolation. End-to-end latency was not measured. When hardware supports it, NVIDIA FG reports the SDK counter `numFramesActuallyPresented`.
 
-Present calls/s — счётчик успешных вызовов DXGI Present в секунду. Отдельно FG при поддержке возвращает реальный SDK-счётчик numFramesActuallyPresented. End-to-end latency не измерена, в интерфейсе выводится прочерк.
+### Confirmed technology status on RTX 3060
 
-## Подтверждённые функции
-
-| Технология | На RTX 3060 |
+| Technology | Status |
 |---|---|
-| NVIDIA Image Scaling | Active, реальный Streamline evaluation и вывод кадра |
-| DLSS Super Resolution | Active в совместимой сцене, Performance и Quality |
-| DLAA | Active в совместимой сцене |
-| Reflex | Native renderer: On и On + Boost применены через SDK и вызван slReflexSleep; выигрыш latency не измерялся |
-| DLSS Balanced / Ultra Performance | SDK вернул валидные оптимальные разрешения; отдельные аппаратные прогоны этих режимов отсутствуют |
-| Ultra Quality | SDK вернул eErrorInvalidParameter, режим исключён из доступных |
-| Frame Generation / Multi Frame Generation / Dynamic MFG | eErrorNoSupportedAdapterFound |
-| DLSS 5 Neural Rendering | Plugin Missing; требуемый интерфейс не входит в SDK 2.14.16 |
-| RTX Video Super Resolution / HDR | Отсутствует отдельно требуемый RTX Video SDK |
+| NVIDIA Image Scaling | Active, actual Streamline evaluation and frame presentation |
+| DLSS Super Resolution | Active in compatible scene, Performance and Quality |
+| DLAA | Active in compatible scene |
+| Reflex | SDK On and On + Boost applied; `slReflexSleep` called; latency benefit unmeasured |
+| DLSS Balanced / Ultra Performance | SDK returned valid optimal resolution; separate hardware runs pending |
+| Ultra Quality | SDK returned eErrorInvalidParameter; excluded from selectable modes |
+| NVIDIA Frame Generation / MFG / Dynamic MFG | eErrorNoSupportedAdapterFound |
+| DLSS 5 Neural Rendering | Plugin/header missing from SDK 2.14.16 |
+| RTX Video Super Resolution / HDR | Requires separate RTX Video SDK |
 
-## Оставшиеся требования
+### Remaining limitations
 
-Сборка является рабочим экспериментальным прототипом. Полный production-релиз по исходному техническому заданию ещё не достигнут. Нет универсальной реконструкции depth/motion для произвольного видео, отдельного RTX Video SDK, публичного NR API, полнофункционального управления DLSS presets/model и динамическим разрешением, полного набора горячих клавиш, отдельного performance overlay и автоматического device lost recovery. Полная локализация всех экранов и параметров не завершена. Выход совместимой 3D-сцены фиксирован 1280×720; режим видео поддерживает отдельные настройки разрешения NIS. При изменении размера нативного окна DXGI масштабирует изображение.
+This is a working experimental prototype. Remaining work includes universal depth/motion reconstruction for arbitrary 3D feeds, RTX Video SDK integration, full DLSS preset/model management and dynamic resolution, performance overlay and automatic device-lost recovery. Some UI localization remains partial. The compatible 3D scene has a fixed 1280×720 output; video processing supports separate NIS output resolutions and DXGI scaling when the window is resized.
 
-NVIDIA подтверждает DLSS 5 3D-Guided Neural Rendering для RTX 50 Series и описывает входы из пайплайна рендеринга: https://research.nvidia.com/labs/adlr/DLSS5/ . Публичный Streamline 2.14.16 в установленной системе содержит feature ID, однако не содержит необходимого плагина и заголовка NR. Для RTX Video VSR/HDR требуется отдельный SDK: https://developer.nvidia.com/rtx-video-sdk .
+For additional technology details see [NVIDIA DLSS 5 research](https://research.nvidia.com/labs/adlr/DLSS5/) and [RTX Video SDK](https://developer.nvidia.com/rtx-video-sdk).
 
-## Артефакты
+### Artifacts
 
-- hardware-probe.json — результаты SDK и аппаратной диагностики.
-- capture-test.json / capture-memory.json — фактические измерения бинарных NIS кадров и памяти.
-- dlss-scene-result.txt, quality-scene-result.txt, dlaa-scene-result.txt — результаты тестов.
-- popup.png, dashboard.png, sdk.png — снимки интерфейса Chrome for Testing.
-- dlss-scene.png, quality-scene.png, dlaa-scene.png — отображение совместимой WebGL2 сцены и фактический статус.
-- dlss-output.png, quality-output.png, dlaa-output.png — прямое считывание пикселей результата нативной GPU-текстуры.
+- `hardware-probe.json`: SDK and hardware diagnostics.
+- `capture-test.json` / `capture-memory.json`: measured NIS frames and memory.
+- `dlss-scene-result.txt`, `quality-scene-result.txt`, `dlaa-scene-result.txt`: DLSS test results.
+- `popup.png`, `dashboard.png`, `sdk.png`: Chrome for Testing interface screenshots.
+- `dlss-scene.png`, `quality-scene.png`, `dlaa-scene.png`: compatible scene and actual status.
+- `dlss-output.png`, `quality-output.png`, `dlaa-output.png`: direct native GPU output texture readback.

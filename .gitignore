@@ -3,4 +3,5 @@ build/
 tests/*-profile/
 native-host.json
 *.zip
+streamline-sdk-v2.14.16/
 tests/*-profile-*/

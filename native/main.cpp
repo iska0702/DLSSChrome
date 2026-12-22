@@ -1169,7 +1169,7 @@ int wmain(int argc, wchar_t **argv) {
             } else if (command == "telemetry")
                 response = telemetry();
             else if (command == "ping")
-                response = {{"connected", true}, {"version", "0.1.0"}};
+                response = {{"connected", true}, {"version", "0.2.0"}};
             else
                 response = {{"error", "Unknown command"}};
         } catch (const std::exception &e) {

@@ -99,6 +99,34 @@ async function start(path) {
       lastFocusedWindow: true,
     });
     if (!tab?.id) throw new Error("No active tab");
+    const { videoSettings: inlineSettings } =
+      await chrome.storage.local.get("videoSettings");
+    const inlineRegion = await videoRegion(tab.id);
+    if (inlineRegion) {
+      await chrome.storage.session.set({
+        capture: { state: "Starting", inline: true, tabId: tab.id },
+      });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["inline-player.js"],
+      });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: (settings) => globalThis.neuralChromePlayer.start(settings),
+        args: [
+          {
+            inputHeight: 720,
+            outputHeight: 1440,
+            sharpness: 0.3,
+            interpolation: 0,
+            ...inlineSettings,
+          },
+        ],
+      });
+      return;
+    }
+    if (tab.url && /(^|\.)youtube\.com$/.test(new URL(tab.url).hostname))
+      throw new Error("Play a YouTube video before starting processing");
     const streamId = await chrome.tabCapture.getMediaStreamId({
       targetTabId: tab.id,
     });
@@ -128,12 +156,11 @@ async function start(path) {
           p.domain && (domain === p.domain || domain.endsWith("." + p.domain)),
       ) || profiles?.find((p) => p.id === selectedProfile);
     const sharpness = savedSettings?.sharpness ?? chosen?.sharpness ?? 0.3;
-    const endpoint = await native(
-      "startCapture",
-      path,
+    const endpoint = await native("startCapture", path, sharpness, {
+      ...videoSettings,
       sharpness,
-      { ...videoSettings, sharpness, targetFps: videoSettings.interpolation },
-    );
+      targetFps: videoSettings.interpolation,
+    });
     const result = await chrome.runtime.sendMessage({
       target: "offscreen",
       command: "start",
@@ -155,6 +182,15 @@ async function start(path) {
   }
 }
 async function stop() {
+  const { capture } = await chrome.storage.session.get("capture");
+  if (capture?.inline && capture.tabId) {
+    await chrome.scripting
+      .executeScript({
+        target: { tabId: capture.tabId },
+        func: () => globalThis.neuralChromePlayer?.stop(),
+      })
+      .catch(() => {});
+  }
   const contexts = await chrome.runtime.getContexts({
     contextTypes: ["OFFSCREEN_DOCUMENT"],
   });
@@ -180,7 +216,17 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     );
   else if (message.command === "status") {
     chrome.storage.session
-      .set({ capture: message.capture })
+      .get("capture")
+      .then(async ({ capture }) => {
+        if (sender.tab && (!capture?.inline || capture.tabId !== sender.tab.id))
+          return;
+        await chrome.storage.session.set({
+          capture: {
+            ...message.capture,
+            ...(sender.tab ? { inline: true, tabId: sender.tab.id } : {}),
+          },
+        });
+      })
       .then(() => reply({ ok: true }));
   } else if (message.command === "videoRegion") {
     videoRegion(message.tabId).then((region) => reply({ region }));
@@ -193,5 +239,12 @@ chrome.commands.onCommand.addListener(async (command) => {
   if (["Starting", "Active", "Capturing"].includes(capture?.state))
     return stop();
   const { sdkPath } = await chrome.storage.local.get("sdkPath");
-  if (sdkPath) start(sdkPath).catch(() => {});
+  start(sdkPath || "").catch(() => {});
 });
+
+async function clearInlineTab(tabId) {
+  const { capture } = await chrome.storage.session.get("capture");
+  if (capture?.inline && capture.tabId === tabId)
+    await chrome.storage.session.set({ capture: { state: "Stopped" } });
+}
+chrome.tabs.onRemoved.addListener(clearInlineTab);

@@ -1,4 +1,23 @@
-# NeuralChrome 0.1.0 test report
+# NeuralChrome test report
+
+## In-player video processing — v0.2.0
+
+Installed Google Chrome Stable on NVIDIA GeForce RTX 3060, ANGLE D3D11 renderer, 180 Hz display. MediaStreamTrackProcessor supplies decoded video frames, WebGL2 shaders perform Catmull-Rom reconstruction, sharpening and block-motion intermediate frame generation. Output is the canvas inside the video player.
+
+| Test | Capture FPS | Measured canvas FPS | Generated FPS |
+|---|---:|---:|---:|
+| YouTube 480p → 1080p, 30→60 | 29.997 | 59.994 | 29.997 |
+| YouTube 720p60 → 1440p, 60→120 | 59–60 | 117–120 (final sample 102.99) | 59–60 |
+| Local WebM 360p → 1440p, 60→120 | 60 | 121 | 60 |
+| Local WebM 360p → 4K, 60→120 | 60 | 120 | 60 |
+
+The YouTube run produced 391 generated frames, measured audio RMS 0.12687 from the original video, and verified the YouTube play/pause control and removal of the inline canvas on stop. The longer runs include multiple one-second samples; initial shader compilation and browser startup may reduce the early rates. These are canvas draw counts, not physical display refresh measurements. The input and output dimensions are selected processing buffers.
+
+Evidence: `inline-video-e2e-stable-youtube-60.json`, `inline-video-e2e-stable-youtube-120-720p-to-1440p.json`, `inline-video-e2e-stable-encoded-120-360p-to-1440p.json`, `inline-video-e2e-stable-encoded-120-360p-to-2160p.json` and `inline-player-youtube.png`. The 720p60 YouTube test explicitly selected the player's 720p60 quality and verified 1280×720 decoded size, original audio RMS above zero and the play/pause controls. Six sampled intervals were 117–120 canvas frames/s, followed by a 103 FPS interval.
+
+The in-player renderer uses WebGL2. The benchmarks below describe the earlier separate native renderer.
+
+## Historical native renderer tests (v0.1.0)
 
 ## Video NIS and D3D12 motion interpolation — December 22, 2026
 

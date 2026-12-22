@@ -117,6 +117,7 @@ function App() {
     [error, setError] = useState(""),
     [connected, setConnected] = useState(false),
     [language, setLanguage] = useState("en");
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [videoSettings, setVideoSettings] = useState({
     inputHeight: 720,
     outputHeight: 1440,
@@ -135,6 +136,7 @@ function App() {
     originalFps?: number;
     generatedFps?: number;
     videoRegion?: boolean;
+    inline?: boolean;
     generatedFrames?: number;
     processVramBytes?: number;
     gpuMs?: number;
@@ -193,16 +195,23 @@ function App() {
           if (s.sdkReport) setReport(s.sdkReport);
           setPath(s.sdkPath || initial);
           setLanguage(s.language || "en");
+          setSettingsLoaded(true);
           if (s.sdkReport?.initialized) {
             request("ping")
               .then(() => setConnected(true))
               .catch((e) => setError(String(e)));
           } else {
-            request("autoDetect", s.sdkPath || initial).then((detected) => {
-              const sdkPath = detected.path || s.sdkPath || initial;
-              setPath(sdkPath);
-              return scan(sdkPath);
-            }).catch(() => scan(s.sdkPath || initial));
+            request("autoDetect", s.sdkPath || initial)
+              .then((detected) => {
+                const sdkPath = detected.path || s.sdkPath || initial;
+                setPath(sdkPath);
+                return scan(sdkPath);
+              })
+              .catch(() =>
+                request("ping")
+                  .then(() => setConnected(true))
+                  .catch(() => {}),
+              );
           }
         });
   }, []);
@@ -296,7 +305,11 @@ function App() {
   const feature = (name: string) => {
     const value = report?.features?.find((x) => x.name === name);
     if (!value) return undefined;
-    if (name === "NVIDIA Image Scaling" && capture.state === "Active")
+    if (
+      name === "NVIDIA Image Scaling" &&
+      capture.state === "Active" &&
+      !capture.inline
+    )
       return { ...value, status: "Active", reason: "Processing captured tab" };
     if (name === "DLSS Super Resolution" && sceneStatus.state === "Active")
       return {
@@ -434,7 +447,7 @@ function App() {
           </select>
         </label>
         <label>
-          {t("NIS output", "Выход NIS")}
+          {t("Video output", "Выход видео")}
           <select
             disabled={capturing}
             value={videoSettings.outputHeight}
@@ -498,12 +511,18 @@ function App() {
           {capture.videoRegion
             ? t("Video player region", "Область видеоплеера")
             : t("Tab capture", "Захват вкладки")}{" "}
-          · {t("separate native window", "отдельное окно")}
+          ·{" "}
+          {capture.inline
+            ? t("In-player GPU processing", "Обработка в плеере")
+            : t(
+                "In-player when video is available",
+                "В плеере при наличии видео",
+              )}
         </small>
         <small>
           {t(
-            "Settings apply at capture start. NIS spatial upscale",
-            "Настройки применяются при запуске. Пространственный апскейлинг NIS",
+            "Video: WebGL2 spatial upscale and motion compensation. Settings apply on start.",
+            "Видео: апскейлинг и компенсация движения WebGL2. Настройки применяются при запуске.",
           )}
         </small>
       </section>
@@ -557,7 +576,7 @@ function App() {
               </button>
             ))}
           </div>
-          <div className="foot">NEURALCHROME · 0.1.0</div>
+          <div className="foot">NEURALCHROME · 0.2.0</div>
         </aside>
       )}
       <main>
@@ -653,7 +672,10 @@ function App() {
               <div className="empty">
                 <strong>
                   {capture.presentedFps ? capture.presentedFps.toFixed(1) : "—"}{" "}
-                  FPS <small>Present calls/s</small>
+                  FPS{" "}
+                  <small>
+                    {capture.inline ? "Canvas frames/s" : "Present calls/s"}
+                  </small>
                 </strong>
                 <small>
                   {(capture.state === "Active" && capture.gpuMs !== undefined
@@ -818,7 +840,11 @@ function App() {
                 <strong>{sceneStatus.presentedFps?.toFixed(1) ?? "—"}</strong>
               </div>
               <div className="line">
-                <span>Present calls / s (NIS)</span>
+                <span>
+                  {capture.inline
+                    ? "Canvas frames / s (WebGL2)"
+                    : "Present calls / s (NIS)"}
+                </span>
                 <strong>{capture.presentedFps?.toFixed(1) ?? "—"}</strong>
               </div>
               <div className="line">
@@ -877,7 +903,7 @@ function App() {
         )}
         {advanced && page === "About" && (
           <section className="panel">
-            <h2>NeuralChrome 0.1.0</h2>
+            <h2>NeuralChrome 0.2.0</h2>
             <p>Streamline 2.14.16 · DirectX 12 · Native Messaging</p>
           </section>
         )}
@@ -885,17 +911,12 @@ function App() {
         <div className="actions">
           <button
             className="primary"
-            disabled={
-              !capturing &&
-              !["Supported", "Active"].includes(
-                feature("NVIDIA Image Scaling")?.status || "",
-              )
-            }
+            disabled={!settingsLoaded}
             onClick={toggleCapture}
           >
             {capturing
               ? t("Stop Processing", "Остановить обработку")
-              : t("Start NIS Processing", "Запустить NIS")}
+              : t("Start Video Processing", "Запустить обработку видео")}
           </button>
           <button disabled={busy} onClick={() => scan()}>
             <RefreshCw size={16} /> {t("Refresh status", "Обновить статус")}

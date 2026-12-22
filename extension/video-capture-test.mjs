@@ -10,6 +10,7 @@ const inputHeight = Number(process.argv[4] || 360),
   outputHeight = Number(process.argv[5] || 1080);
 const clip = process.env.NEURALCHROME_TEST_CLIP;
 const chromePath = process.env.NEURALCHROME_CHROME_PATH;
+const youtubeQuality = process.env.NEURALCHROME_YOUTUBE_QUALITY;
 assert([60, 120].includes(targetFps));
 const server = http.createServer((req, res) => {
   if (clip && req.url === "/clip.webm") {
@@ -31,7 +32,7 @@ const root = path.resolve("dist"),
     .allowed_origins[0];
 const browser = await puppeteer.launch({
   headless: false,
-  ...(chromePath ? {executablePath:chromePath} : {}),
+  ...(chromePath ? { executablePath: chromePath } : {}),
   pipe: true,
   enableExtensions: [root],
   args: ["--autoplay-policy=no-user-gesture-required"],
@@ -76,6 +77,48 @@ try {
       !document.querySelector("video").paused,
     { timeout: 30000 },
   );
+  if (videoUrl && youtubeQuality) {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    await page.bringToFront();
+    await page.hover(".html5-video-player");
+    await page.click(".ytp-settings-button");
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll(".ytp-menuitem-label")].some((el) =>
+          /Quality|Качество/i.test(el.textContent),
+        ),
+      { polling: 100 },
+    );
+    await page.evaluate(() =>
+      [...document.querySelectorAll(".ytp-menuitem-label")]
+        .find((el) => /Quality|Качество/i.test(el.textContent))
+        .closest(".ytp-menuitem")
+        .click(),
+    );
+    await page.waitForFunction(
+      (q) =>
+        [...document.querySelectorAll(".ytp-menuitem-label")].some((el) =>
+          el.textContent.includes(q),
+        ),
+      { polling: 100 },
+      youtubeQuality,
+    );
+    await page.evaluate(
+      (q) =>
+        [...document.querySelectorAll(".ytp-menuitem-label")]
+          .find((el) => el.textContent.includes(q))
+          .closest(".ytp-menuitem")
+          .click(),
+      youtubeQuality,
+    );
+    await page.waitForFunction(
+      (q) =>
+        document.querySelector("video").videoHeight >= parseInt(q) &&
+        !document.querySelector("video").paused,
+      { polling: 100, timeout: 45000 },
+      youtubeQuality,
+    );
+  }
   console.log(
     "Video dimensions",
     await page.evaluate(() => ({
@@ -95,7 +138,7 @@ try {
   await popup.waitForFunction(
     () =>
       Array.from(document.querySelectorAll("button")).some((b) =>
-        b.textContent.includes("Start NIS Processing"),
+        b.textContent.includes("Start Video Processing"),
       ),
     { timeout: 15000, polling: 100 },
   );
@@ -112,9 +155,21 @@ try {
   await popup.waitForFunction(
     () =>
       Array.from(document.querySelectorAll("button")).some(
-        (b) => b.textContent.includes("Start NIS Processing") && !b.disabled,
+        (b) => b.textContent.includes("Start Video Processing") && !b.disabled,
       ),
     { timeout: 30000, polling: 100 },
+  );
+  await popup.select(
+    ".video-settings label:nth-of-type(1) select",
+    String(inputHeight),
+  );
+  await popup.select(
+    ".video-settings label:nth-of-type(2) select",
+    String(outputHeight),
+  );
+  await popup.select(
+    ".video-settings label:nth-of-type(4) select",
+    String(targetFps),
   );
   const controls = await popup.$$eval(".video-settings select", (elements) =>
     elements.map((el) => Number(el.value)),
@@ -141,16 +196,25 @@ try {
   );
   await popup.evaluate(() =>
     Array.from(document.querySelectorAll("button"))
-      .find((b) => b.textContent.includes("Start NIS Processing"))
+      .find((b) => b.textContent.includes("Start Video Processing"))
       .click(),
   );
   console.log("Start clicked");
+  await page.bringToFront();
+  const samples = [];
+  let firstActive = 0;
   for (let attempt = 0; attempt < 45; attempt++) {
     const { capture } = await settings.evaluate(() =>
       chrome.storage.session.get("capture"),
     );
     console.log("Capture status", capture);
-    if (capture?.state === "Error" || capture?.generatedFrames >= 60) break;
+    if (capture?.state === "Error") break;
+    if (capture?.state === "Active" && capture.generatedFrames >= 10) {
+      if (!firstActive) firstActive = Date.now();
+      samples.push(capture);
+      if (Date.now() - firstActive >= 12000 && capture.generatedFrames >= 60)
+        break;
+    }
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
   const { capture } = await settings.evaluate(() =>
@@ -160,22 +224,79 @@ try {
   assert.equal(capture.state, "Active");
   assert(capture.videoRegion);
   assert(capture.generatedFrames >= 60);
-  assert(capture.audioActive);
-  assert.equal(capture.inputHeight, inputHeight);
+  assert(capture.inline);
+  const overlay = await page.evaluate(() => {
+    const c = document.querySelector("canvas[data-neuralchrome=inline]");
+    const v = document.querySelector("video");
+    return {
+      width: c?.width,
+      height: c?.height,
+      playing: !v.paused,
+      muted: v.muted,
+      visible: c?.getBoundingClientRect().width > 0,
+    };
+  });
+  assert(overlay.visible && overlay.playing && !overlay.muted);
+  assert.equal(overlay.height, outputHeight);
   assert.equal(capture.outputHeight, outputHeight);
-  if (!videoUrl)
-    assert(
-      capture.audioRms > 0.0001,
-      "Captured test tone should be present in the audio output graph",
-    );
+  let audioRms = await page.evaluate(async () => {
+    const video = document.querySelector("video"),
+      stream = video.captureStream(),
+      tracks = stream.getAudioTracks();
+    if (!tracks.length) {
+      stream.getTracks().forEach((t) => t.stop());
+      return 0;
+    }
+    const context = new AudioContext();
+    await context.resume();
+    const analyser = context.createAnalyser();
+    context.createMediaStreamSource(stream).connect(analyser);
+    const data = new Float32Array(analyser.fftSize);
+    let peak = 0;
+    for (let i = 0; i < 10; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      analyser.getFloatTimeDomainData(data);
+      peak = Math.max(
+        peak,
+        Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length),
+      );
+    }
+    await context.close();
+    stream.getTracks().forEach((t) => t.stop());
+    return peak;
+  });
+  assert(audioRms > 0.0001, "Original video audio must remain available");
+  if (videoUrl) {
+    await page.hover(".html5-video-player");
+    await page.screenshot({ path: "../docs/inline-player-youtube.png" });
+    await page.click(".ytp-play-button");
+    await page.waitForFunction(() => document.querySelector("video").paused, {
+      polling: 100,
+      timeout: 10000,
+    });
+    await page.click(".ytp-play-button");
+    await page.waitForFunction(() => !document.querySelector("video").paused, {
+      polling: 100,
+      timeout: 10000,
+    });
+  }
+
   const resolutionSuffix =
     inputHeight === 360 && outputHeight === 1080
       ? ""
       : `-${inputHeight}p-to-${outputHeight}p`;
   fs.writeFileSync(
-    `../docs/video-capture-e2e-${chromePath?"stable-":""}${videoUrl ? "youtube-" : clip ? "encoded-" : ""}${targetFps}${resolutionSuffix}.json`,
+    `../docs/inline-video-e2e-${chromePath ? "stable-" : ""}${videoUrl ? "youtube-" : clip ? "encoded-" : ""}${targetFps}${resolutionSuffix}.json`,
     JSON.stringify(
-      { targetFps, videoUrl, settingsPersistenceChecked: true, ...capture },
+      {
+        targetFps,
+        videoUrl,
+        settingsPersistenceChecked: true,
+        audioRms,
+        playerControlsChecked: !!videoUrl,
+        ...capture,
+        samples,
+      },
       null,
       2,
     ),
@@ -189,6 +310,12 @@ try {
   });
   assert.equal(stopped.result.ok, true);
   assert.equal(stopped.capture.state, "Stopped");
+  assert.equal(
+    await page.evaluate(
+      () => !!document.querySelector("canvas[data-neuralchrome=inline]"),
+    ),
+    false,
+  );
 } finally {
   await browser.close();
   server.close();

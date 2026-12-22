@@ -1,5 +1,11 @@
 # Local integration protocol
 
+## In-player video pipeline (v0.2.0)
+
+The extension service worker injects `inline-player.js` into the user-selected tab. The script reads decoded frames from the video element's capture stream through MediaStreamTrackProcessor, with a video element fallback. A WebGL2 context uploads each frame, resamples to the selected input buffer, estimates block motion and renders intermediate frames. A Catmull-Rom reconstruction shader scales each output to the selected resolution with adjustable sharpening. A single output canvas is positioned in the player; pointer events pass through to the original controls. Original video audio remains in the browser. `requestAnimationFrame` schedules one output draw per refresh and applies the selected target rate. Status messages report measured canvas draws and generated frames to the extension. Stop cancels the frame reader, removes the canvas and releases the GPU resources.
+
+The following protocol applies to the optional native rendering modes.
+
 ## Native Messaging
 
 Host name: `com.neuralchrome.host`. UTF-8 JSON messages are prefixed with a 32-bit little-endian length. Chrome permits only the registered extension ID.

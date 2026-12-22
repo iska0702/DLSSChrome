@@ -1,0 +1,21 @@
+{
+  "targetFps": 60,
+  "videoUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  "audioActive": true,
+  "captureSettings": {
+    "frameRate": 30,
+    "height": 720,
+    "width": 1280
+  },
+  "frameReader": true,
+  "frames": 179,
+  "generatedFps": 26.533897799771946,
+  "generatedFrames": 89,
+  "gpuMs": 1.660416,
+  "originalFps": 30.111501997494006,
+  "presentedFps": 54.497097435878075,
+  "processVramBytes": 170950656,
+  "renderFps": 26.83203148291545,
+  "state": "Active",
+  "videoRegion": true
+}

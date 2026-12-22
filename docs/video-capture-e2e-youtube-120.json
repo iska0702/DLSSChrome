@@ -1,0 +1,27 @@
+{
+  "targetFps": 120,
+  "videoUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  "audioActive": true,
+  "captureSettings": {
+    "frameRate": 60,
+    "height": 720,
+    "width": 1280
+  },
+  "frameReader": true,
+  "frames": 209,
+  "generatedFps": 35.54079974454367,
+  "generatedFrames": 104,
+  "gpuMs": 1.5615999999999999,
+  "inputHeight": 360,
+  "inputWidth": 640,
+  "originalFps": 35.43705703678704,
+  "outputHeight": 1080,
+  "outputWidth": 1920,
+  "presentedFps": 71.42333794816948,
+  "processVramBytes": 173047808,
+  "renderFps": 35.43705703678704,
+  "sourceHeight": 480,
+  "sourceWidth": 854,
+  "state": "Active",
+  "videoRegion": true
+}

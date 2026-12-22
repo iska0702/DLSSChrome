@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NeuralChrome video test</title><style>body{background:#090b0f;color:#f5f7fa;font:20px system-ui;margin:25px;}video{width:90vw;max-width:1280px;background:#12161d}button{background:#76b900;color:#090b0f;cursor:pointer;border:0;padding:12px 20px;margin-bottom:10px;border-radius:8px}</style></head><body><h1>Local WebM playback test</h1><button id="generate">Generate and play 4-second video with audio</button><p id="status">Ready</p><video controls loop></video><script>
+const status=document.getElementById('status'),video=document.querySelector('video');
+document.getElementById('generate').onclick=async()=>{
+ const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');
+ const audio=new AudioContext();await audio.resume();
+ const oscillator=audio.createOscillator(),gain=audio.createGain(),destination=audio.createMediaStreamDestination();oscillator.frequency.value=330;gain.gain.value=.05;oscillator.connect(gain).connect(destination);oscillator.start();
+ const fps=Number(new URLSearchParams(location.search).get('fps'))===60?60:30;
+ const stream=canvas.captureStream(fps);destination.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+ const recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus'}),chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onstop=async()=>{oscillator.stop();stream.getTracks().forEach(t=>t.stop());await audio.close();video.src=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));await video.play();status.textContent='Local WebM video is playing with audio';};
+ const begin=performance.now();
+ function draw(t){const elapsed=t-begin;ctx.fillStyle='#12161d';ctx.fillRect(0,0,640,360);for(let i=0;i<6;i++){ctx.fillStyle=['#76b900','#94d82d','#4f9efb'][i%3];const x=300+Math.cos(elapsed/700+i)*260,y=170+Math.sin(elapsed/800+i)*130;ctx.fillRect(x,y,50,50)}ctx.fillStyle='white';ctx.font='22px system-ui';ctx.fillText('WebM · '+(elapsed/1000).toFixed(2)+' s',20,35);if(elapsed<4000)requestAnimationFrame(draw);else recorder.stop();}
+ recorder.start();status.textContent='Encoding synthetic video…';requestAnimationFrame(draw);
+};
+</script></body></html>

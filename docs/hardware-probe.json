@@ -1,0 +1,265 @@
+{
+  "deviceResult": "Result::eOk",
+  "features": [
+    {
+      "name": "DLSS Super Resolution",
+      "optimalSettings": [
+        {
+          "height": 1080,
+          "mode": "DLAA",
+          "result": "Result::eOk",
+          "sceneHeight": 720,
+          "sceneWidth": 1280,
+          "width": 1920
+        },
+        {
+          "height": 720,
+          "mode": "Quality",
+          "result": "Result::eOk",
+          "sceneHeight": 480,
+          "sceneWidth": 853,
+          "width": 1280
+        },
+        {
+          "height": 626,
+          "mode": "Balanced",
+          "result": "Result::eOk",
+          "sceneHeight": 418,
+          "sceneWidth": 742,
+          "width": 1114
+        },
+        {
+          "height": 540,
+          "mode": "Performance",
+          "result": "Result::eOk",
+          "sceneHeight": 360,
+          "sceneWidth": 640,
+          "width": 960
+        },
+        {
+          "height": 360,
+          "mode": "Ultra Performance",
+          "result": "Result::eOk",
+          "sceneHeight": 240,
+          "sceneWidth": 427,
+          "width": 640
+        },
+        {
+          "mode": "Ultra Quality",
+          "result": "Result::eErrorInvalidParameter"
+        }
+      ],
+      "reason": "Required rendering resources not connected",
+      "status": "Supported"
+    },
+    {
+      "name": "Frame Generation",
+      "reason": "Result::eErrorNoSupportedAdapterFound",
+      "status": "Unavailable"
+    },
+    {
+      "name": "Reflex",
+      "reason": "Required rendering resources not connected",
+      "status": "Supported"
+    },
+    {
+      "name": "NVIDIA Image Scaling",
+      "reason": "Required rendering resources not connected",
+      "selfTest": {
+        "firstRed": 0,
+        "inputWidth": 128,
+        "lastRed": 243,
+        "middleBlue": 128,
+        "outputWidth": 256,
+        "status": "Active"
+      },
+      "status": "Supported"
+    },
+    {
+      "name": "Neural Rendering",
+      "reason": "Plugin Missing",
+      "status": "Unavailable"
+    },
+    {
+      "name": "RTX Video Super Resolution",
+      "reason": "RTX Video SDK Missing",
+      "status": "Unavailable"
+    },
+    {
+      "name": "RTX Video HDR",
+      "reason": "RTX Video SDK Missing",
+      "status": "Unavailable"
+    }
+  ],
+  "gpu": {
+    "architecture": "Ampere",
+    "architectureId": 368,
+    "budgetBytes": 11896094720,
+    "d3d12": true,
+    "driverVersion": "621.01",
+    "gpuUsage": 12,
+    "hardwareScheduling": true,
+    "name": "NVIDIA GeForce RTX 3060",
+    "processVramBytes": 7778304,
+    "temperature": 35,
+    "usedVramBytes": 1628389376,
+    "vendorId": 4318,
+    "vramBytes": 12701401088
+  },
+  "initialized": true,
+  "libraries": [
+    {
+      "architecture": "x64",
+      "name": "NvLowLatencyVk.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\NvLowLatencyVk.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Detected",
+      "version": ""
+    },
+    {
+      "architecture": "x64",
+      "name": "nvngx_deepdvc.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\nvngx_deepdvc.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "310.9.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "nvngx_dlss.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\nvngx_dlss.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "310.9.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "nvngx_dlssd.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\nvngx_dlssd.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "310.9.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "nvngx_dlssg.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\nvngx_dlssg.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Detected",
+      "version": "310.9.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.common.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.common.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.deepdvc.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.deepdvc.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Detected",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.directsr.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.directsr.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Detected",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.dlss.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.dlss.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.dlss_d.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.dlss_d.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Detected",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.dlss_g.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.dlss_g.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Detected",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.interposer.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.interposer.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.nis.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.nis.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.nvperf.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.nvperf.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Detected",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.pcl.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.pcl.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "2.14.16.0"
+    },
+    {
+      "architecture": "x64",
+      "name": "sl.reflex.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.reflex.dll",
+      "reason": "",
+      "signature": "NVIDIA verified",
+      "status": "Loaded",
+      "version": "2.14.16.0"
+    },
+    {
+      "name": "sl.dlss_nr.dll",
+      "path": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\sl.dlss_nr.dll",
+      "reason": "Library missing",
+      "status": "Unavailable"
+    }
+  ],
+  "runtimePath": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64\\",
+  "sdkPath": "D:\\DLSSChrome\\streamline-sdk-v2.14.16\\bin\\x64",
+  "sdkResult": "Result::eOk"
+}

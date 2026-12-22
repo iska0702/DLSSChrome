@@ -1,0 +1,12 @@
+{
+  "frames": 29,
+  "generatedFps": 4.583401538713374,
+  "generatedFrames": 14,
+  "gpuMs": 0.227328,
+  "originalFps": 30.446881650024554,
+  "presentedFps": 10.295361130382371,
+  "processVramBytes": 159567872,
+  "renderFps": 4.910626595953494,
+  "state": "Active",
+  "videoRegion": true
+}

@@ -1,0 +1,7 @@
+{
+  "error": 28173,
+  "blendError": 244800,
+  "changed": 578,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "msPerFrame": 2.4233333333317812
+}

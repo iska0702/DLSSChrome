@@ -1,0 +1,10 @@
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.common.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.deepdvc.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.directsr.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.dlss.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.dlss_d.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.dlss_g.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.nis.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.nvperf.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.pcl.dll' is signed by NVIDIA and the signature was verified.
+File 'D:\DLSSChrome\streamline-sdk-v2.14.16\bin\x64/sl.reflex.dll' is signed by NVIDIA and the signature was verified.

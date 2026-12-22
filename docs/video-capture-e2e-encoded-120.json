@@ -1,0 +1,27 @@
+{
+  "targetFps": 120,
+  "audioActive": true,
+  "audioRms": 0.08814886274588977,
+  "captureSettings": {
+    "frameRate": 60,
+    "height": 720,
+    "width": 1280
+  },
+  "frameReader": true,
+  "frames": 209,
+  "generatedFps": 60.26563352827527,
+  "generatedFrames": 104,
+  "gpuMs": 1.0414080000000001,
+  "inputHeight": 360,
+  "inputWidth": 640,
+  "originalFps": 60.12358737405289,
+  "outputHeight": 1080,
+  "outputWidth": 1920,
+  "presentedFps": 121.11074430201472,
+  "processVramBytes": 173047808,
+  "renderFps": 58.45348772477364,
+  "sourceHeight": 360,
+  "sourceWidth": 640,
+  "state": "Active",
+  "videoRegion": true
+}

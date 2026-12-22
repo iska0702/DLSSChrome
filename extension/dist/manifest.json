@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "NeuralChrome",
+  "version": "0.1.0",
+  "description": "NeuralChrome GPU diagnostics and rendering controls",
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "activeTab",
+    "tabCapture",
+    "offscreen",
+    "scripting"
+  ],
+  "action": {
+    "default_popup": "index.html",
+    "default_icon": {
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png",
+      "32": "icons/icon32.png",
+      "16": "icons/icon16.png"
+    }
+  },
+  "options_page": "index.html?advanced=1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsgTnm6b6iBkOy6Y1JnJkEd30+6uYd0JuByFyM+pWUKqtmF5xTx5Mo4Amb2O1XAWn3L/81h+ISYCUAfQ6/biy7zsiPVwzjfmmtkpA7Y/y3SHMG5Gc/FijB8x7g3EkbfdLP5paM0pd7TJrSuOst30OSpqz0DtYvooTaGe8VwvgBPMd8HKP+GIEpttmJx0l71nXrIRdirZ135+HN+t53NKxcgROuBRTaACzNSv6x6s8t4AkN8yPfHZQUaRnU3cLPH61597cTIxnCMu7rr0PDbmcvG/N3YdkEwDk7I5goZeYkDffJbzV4PftMjXOiEW8i7ld+skg3LQfM2OluJl5EW2PuQIDAQAB",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "commands": {
+    "toggle-processing": {
+      "suggested_key": {
+        "default": "Alt+Shift+D"
+      },
+      "description": "Start or stop capture processing"
+    }
+  },
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png",
+    "32": "icons/icon32.png",
+    "16": "icons/icon16.png"
+  }
+}

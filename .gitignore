@@ -1,0 +1,6 @@
+node_modules/
+build/
+tests/*-profile/
+native-host.json
+*.zip
+tests/*-profile-*/

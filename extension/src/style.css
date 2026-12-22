@@ -1,0 +1,403 @@
+@import "tailwindcss";
+:root {
+  font-family:
+    Inter,
+    Segoe UI,
+    system-ui,
+    sans-serif;
+  color: #f5f7fa;
+  background: #090b0f;
+  font-size: 13px;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #303944;
+  background: #1b212b;
+  color: #f5f7fa;
+  border-radius: 8px;
+  padding: 10px 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:hover {
+  border-color: #76b900;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.popup {
+  width: 420px;
+  min-height: 540px;
+}
+.popup main {
+  padding: 18px;
+}
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+.shell aside {
+  width: 245px;
+  flex-shrink: 0;
+  border-right: 1px solid #252b35;
+  padding: 25px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+.shell main {
+  max-width: 1560px;
+  flex: 1;
+  min-width: 0;
+  padding: 32px 45px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.brand strong {
+  font-size: 20px;
+  letter-spacing: -0.7px;
+}
+.brand strong span {
+  color: #94d82d;
+}
+.brand small,
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: #929baa;
+  display: block;
+}
+.mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #182617;
+  color: #94d82d;
+  position: relative;
+}
+.mark svg + svg {
+  position: absolute;
+}
+.nav {
+  display: grid;
+  gap: 4px;
+}
+.nav button {
+  border: 0;
+  background: transparent;
+  justify-content: flex-start;
+  color: #929baa;
+  padding: 12px;
+}
+.nav button.selected {
+  background: #1d2b17;
+  color: #94d82d;
+}
+.foot {
+  margin-top: auto;
+  color: #697482;
+  font-size: 10px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 19px;
+  gap: 10px;
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+  margin: 8px 0;
+}
+h2 {
+  font-size: 18px;
+  margin: 10px 0 15px;
+  font-weight: 600;
+}
+.connection {
+  color: #ffb020;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.connection i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.online {
+  color: #94d82d;
+}
+.panel {
+  background: #12161d;
+  border: 1px solid #242b36;
+  border-radius: 13px;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+.shell .panel {
+  padding: 23px;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #929baa;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  color: #929baa;
+}
+.line strong {
+  color: #f5f7fa;
+}
+.meter {
+  height: 5px;
+  background: #272e39;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.meter div {
+  height: 100%;
+  background: #76b900;
+}
+.feature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #242b36;
+}
+.feature:last-child {
+  border: 0;
+}
+.feature b {
+  font-size: 13px;
+}
+.feature small {
+  display: block;
+  color: #929baa;
+  font-size: 11px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.feature > div {
+  min-width: 0;
+}
+.badge {
+  border-radius: 5px;
+  padding: 4px 7px;
+  background: #252b35;
+  color: #929baa;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.good {
+  background: #203414;
+  color: #94d82d;
+}
+.empty {
+  margin: 15px 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.empty strong {
+  font-size: 23px;
+}
+.empty small,
+p,
+small {
+  color: #929baa;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.primary {
+  background: #76b900;
+  color: #090b0f;
+  font-weight: 650;
+  border-color: #76b900;
+}
+.warning {
+  padding: 10px;
+  border: 1px solid #ff5252;
+  color: #ffb0b0;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+input,
+select {
+  display: block;
+  background: #090b0f;
+  border: 1px solid #303944;
+  border-radius: 8px;
+  color: #f5f7fa;
+  padding: 12px;
+  margin-top: 10px;
+  width: 100%;
+}
+.table .feature {
+  padding: 16px 0;
+}
+@media (max-width: 850px) {
+  .shell aside {
+    width: 190px;
+  }
+  .shell main {
+    padding: 20px;
+  }
+}
+.popup main {
+  padding: 12px 14px;
+}
+.popup header {
+  margin-bottom: 10px;
+}
+.popup .panel {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.popup h2 {
+  font-size: 16px;
+  margin: 6px 0 8px;
+}
+.popup .feature {
+  padding: 6px 0;
+}
+.popup .feature small {
+  font-size: 10px;
+  line-height: 1.25;
+}
+.popup .line {
+  margin: 4px 0;
+}
+.popup .empty {
+  margin: 6px 0;
+}
+.popup .actions {
+  gap: 5px;
+  margin-top: 6px;
+}
+.popup .actions button {
+  padding: 8px;
+  font-size: 11px;
+}
+.popup .mark {
+  width: 35px;
+  height: 35px;
+}
+.popup .brand strong {
+  font-size: 18px;
+}
+.popup .empty strong {
+  font-size: 19px;
+}
+.popup {
+  min-height: 0;
+}
+.charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 1fr));
+  gap: 12px;
+}
+.charts .chart {
+  margin: 0 0 12px;
+  padding: 16px;
+}
+.chart h2 {
+  font-size: 24px;
+}
+.chart h2 small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.chart svg {
+  width: 100%;
+  height: 85px;
+}
+.popup .empty strong small {
+  font-size: 9px;
+  font-weight: 400;
+}
+.popup .feature small {
+  max-width: 285px;
+}
+@media (max-width: 1050px) {
+  .charts {
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
+  }
+}
+.profile-select {
+  margin-top: 7px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.popup .profile-select {
+  width: 100%;
+  max-height: 25px;
+}
+.panel label {
+  display: block;
+  margin-top: 15px;
+  color: #929baa;
+}
+.panel input[type="range"] {
+  accent-color: #76b900;
+  height: 10px;
+  padding: 0;
+}
+.panel input[hidden] {
+  display: none;
+}
+.popup .feature {
+  padding: 4px 0;
+}
+.popup .panel {
+  padding: 8px 10px;
+}
+.popup .label {
+  font-size: 10px;
+}
+.popup .line {
+  margin: 3px 0;
+}
+.popup .profile-select {
+  margin-top: 4px;
+}
+.video-settings{display:grid;gap:6px;margin-top:8px}.video-settings label{display:flex;align-items:center;justify-content:space-between;margin:0}.video-settings select{width:106px;margin:0;padding:4px}.video-settings input{width:130px;margin:0}
